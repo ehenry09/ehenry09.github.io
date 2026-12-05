@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
-import { JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'] })
+const jetbrainsMono = localFont({
+  src: './fonts/JetBrainsMono.woff2',
+  weight: '100 800',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Elliot Henry - Data Science Professional',
@@ -35,4 +39,4 @@ export default function RootLayout({
       </body>
     </html>
   )
-} 
+}

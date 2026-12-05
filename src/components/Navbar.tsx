@@ -13,7 +13,7 @@ const navigation = [
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const pathname = usePathname()
+  const pathname = usePathname().replace(/\/$/, '') || '/'
 
   return (
     <nav className="bg-cyber-darker/80 backdrop-blur-sm border-b border-cyber-neon-pink/20">
@@ -33,6 +33,7 @@ export default function Navbar() {
                 <Link
                   key={item.name}
                   href={item.href}
+                  aria-current={pathname === item.href ? 'page' : undefined}
                   className={`inline-flex items-center px-1 pt-1 text-sm font-medium border-b-2 transition-all duration-300 ${
                     pathname === item.href
                       ? 'border-cyber-neon-blue text-cyber-neon-blue animate-flicker'
@@ -49,9 +50,11 @@ export default function Navbar() {
             <button
               type="button"
               className="inline-flex items-center justify-center rounded-md p-2 text-cyber-text-secondary hover:bg-cyber-dark hover:text-cyber-neon-pink transition-colors duration-300"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMobileMenuOpen((open) => !open)}
             >
-              <span className="sr-only">Open main menu</span>
+              <span className="sr-only">Main menu</span>
               {mobileMenuOpen ? (
                 <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
               ) : (
@@ -63,12 +66,14 @@ export default function Navbar() {
       </div>
 
       {/* Mobile menu */}
-      <div className={`sm:hidden ${mobileMenuOpen ? 'block' : 'hidden'}`}>
+      <div id="mobile-navigation" className={`sm:hidden ${mobileMenuOpen ? 'block' : 'hidden'}`}>
         <div className="space-y-1 pb-3 pt-2">
           {navigation.map((item) => (
             <Link
               key={item.name}
               href={item.href}
+              aria-current={pathname === item.href ? 'page' : undefined}
+              onClick={() => setMobileMenuOpen(false)}
               className={`block border-l-4 py-2 pl-3 pr-4 text-base font-medium transition-all duration-300 ${
                 pathname === item.href
                   ? 'bg-cyber-dark border-cyber-neon-blue text-cyber-neon-blue'
@@ -82,4 +87,4 @@ export default function Navbar() {
       </div>
     </nav>
   )
-} 
+}

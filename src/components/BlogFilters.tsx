@@ -32,8 +32,10 @@ export default function BlogFilters({
     <div className="mb-8 space-y-4">
       {/* Search Bar */}
       <div className="relative">
+        <label htmlFor="post-search" className="sr-only">Search posts</label>
         <input
-          type="text"
+          id="post-search"
+          type="search"
           placeholder="Search posts..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -41,7 +43,7 @@ export default function BlogFilters({
                    text-cyber-text-primary placeholder-cyber-text-secondary/50
                    focus:outline-none focus:border-cyber-neon-blue/50 focus:ring-1 focus:ring-cyber-neon-blue/50"
         />
-        <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-cyber-text-secondary" />
+        <FaSearch aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-cyber-text-secondary" />
       </div>
 
       {/* Tags */}
@@ -49,6 +51,8 @@ export default function BlogFilters({
         {availableTags.map((tag) => (
           <button
             key={tag}
+            type="button"
+            aria-pressed={selectedTags.includes(tag)}
             onClick={() => handleTagClick(tag)}
             className={`px-3 py-1 rounded-full text-sm transition-all duration-300 ${
               selectedTags.includes(tag)
@@ -64,6 +68,7 @@ export default function BlogFilters({
       {/* Clear Filters */}
       {(searchQuery || selectedTags.length > 0) && (
         <button
+          type="button"
           onClick={clearFilters}
           className="flex items-center text-cyber-neon-pink hover:text-cyber-neon-blue transition-colors duration-300"
         >
@@ -73,4 +78,4 @@ export default function BlogFilters({
       )}
     </div>
   )
-} 
+}

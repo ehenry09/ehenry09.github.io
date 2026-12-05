@@ -2,33 +2,42 @@
   "name": "ehenry09-portfolio",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "sirv out --port 3000",
+    "lint": "eslint .",
+    "test": "playwright test"
   },
   "dependencies": {
     "@heroicons/react": "^2.1.1",
     "@tailwindcss/typography": "^0.5.10",
     "autoprefixer": "^10.4.17",
-    "date-fns": "^3.3.1",
-    "gray-matter": "^4.0.3",
-    "next": "^14.1.0",
+    "next": "^16.0.0",
     "postcss": "^8.4.35",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-icons": "^5.0.1",
     "react-markdown": "^10.1.0",
-    "remark": "^15.0.1",
-    "remark-html": "^16.0.1",
-    "tailwindcss": "^3.4.1"
+    "tailwindcss": "^3.4.19"
   },
   "devDependencies": {
-    "@types/node": "^20.11.20",
-    "@types/react": "^18.2.58",
-    "eslint": "^8.56.0",
-    "eslint-config-next": "^14.1.0",
-    "typescript": "^5.3.3"
+    "@next/eslint-plugin-next": "^16.0.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^10.0.0",
+    "sirv-cli": "^3.0.1",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    }
   }
 }

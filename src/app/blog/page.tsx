@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { FaCalendar, FaTag } from 'react-icons/fa'
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import BlogFilters from '@/components/BlogFilters'
 import { getAllPosts } from '@/lib/posts'
 
@@ -10,11 +10,11 @@ import { getAllPosts } from '@/lib/posts'
 function getContentPreview(content: string, maxLength: number = 150): string {
   // Strip markdown and extra whitespace
   const cleanContent = content
+    .replace(/```[\s\S]*?```/g, ' ')
     .replace(/\n+/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/#{1,6}\s?/g, '')
     .replace(/\[|\]|\(|\)/g, '')
-    .replace(/\`\`\`[\s\S]*?\`\`\`/g, '')
     .trim()
   
   return cleanContent.length > maxLength
@@ -22,43 +22,23 @@ function getContentPreview(content: string, maxLength: number = 150): string {
     : cleanContent
 }
 
+const posts = getAllPosts()
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .map(({ content, ...post }) => ({
+    ...post,
+    preview: getContentPreview(content),
+    searchableText: `${post.title}\n${content}`.toLowerCase(),
+  }))
+const availableTags = Array.from(new Set(posts.flatMap((post) => post.tags))).sort()
+
 export default function Blog() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   
-  const posts = getAllPosts()
-  
-  // Get unique tags from all posts
-  const availableTags = useMemo(() => {
-    const tags = new Set<string>()
-    posts.forEach(post => {
-      post.tags.forEach(tag => tags.add(tag))
-    })
-    return Array.from(tags).sort()
-  }, [posts])
-
-  // Filter posts based on search query and selected tags
-  const filteredPosts = useMemo(() => {
-    return posts.filter(post => {
-      // Filter by search query
-      const matchesSearch = searchQuery === '' || 
-        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.content.toLowerCase().includes(searchQuery.toLowerCase())
-
-      // Filter by selected tags
-      const matchesTags = selectedTags.length === 0 ||
-        selectedTags.every(tag => post.tags.includes(tag))
-
-      return matchesSearch && matchesTags
-    })
-  }, [posts, searchQuery, selectedTags])
-
-  // Sort posts by date in descending order
-  const sortedPosts = useMemo(() => {
-    return [...filteredPosts].sort((a, b) => 
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-    )
-  }, [filteredPosts])
+  const query = searchQuery.trim().toLowerCase()
+  const filteredPosts = posts.filter((post) =>
+    post.searchableText.includes(query) && selectedTags.every((tag) => post.tags.includes(tag))
+  )
 
   return (
     <div className="relative max-w-4xl mx-auto">
@@ -85,14 +65,15 @@ export default function Blog() {
       />
 
       {/* Blog Posts */}
+      <p role="status" className="sr-only">Results: {filteredPosts.length}</p>
       <div className="space-y-8">
-        {sortedPosts.length === 0 ? (
+        {filteredPosts.length === 0 ? (
           <div className="text-center text-cyber-text-secondary py-8">
             <p className="text-xl mb-2">No posts found</p>
             <p className="text-sm">Try adjusting your search or filters</p>
           </div>
         ) : (
-          sortedPosts.map((post) => (
+          filteredPosts.map((post) => (
             <article 
               key={post.slug}
               className="backdrop-blur-sm bg-cyber-darker/50 p-6 rounded-lg border border-cyber-neon-blue/20 
@@ -117,7 +98,7 @@ export default function Blog() {
               </div>
               
               <p className="text-cyber-text-secondary">
-                {getContentPreview(post.content)}
+                {post.preview}
               </p>
               
               <div className="mt-4">
@@ -135,4 +116,4 @@ export default function Blog() {
       </div>
     </div>
   )
-} 
+}

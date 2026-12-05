@@ -12,8 +12,9 @@ export function generateStaticParams() {
   }))
 }
 
-export default function BlogPost({ params }: { params: { slug: string } }) {
-  const post = getPost(params.slug)
+export default async function BlogPost({ params }: PageProps<'/blog/[slug]'>) {
+  const { slug } = await params
+  const post = getPost(slug)
 
   if (!post) {
     notFound()
@@ -105,4 +106,4 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
       </article>
     </div>
   )
-} 
+}
